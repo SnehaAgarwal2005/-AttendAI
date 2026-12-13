@@ -66,6 +66,10 @@ init_enrollment()
 app.register_blueprint(enrollment)
 from academic import academic, init_academic
 init_academic()
+
+from cloud_demo import init_cloud_demo
+init_cloud_demo()
+
 app.register_blueprint(academic)
 from management import management
 app.register_blueprint(management)
