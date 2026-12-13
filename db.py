@@ -1,7 +1,17 @@
 import sqlite3, json
 from pathlib import Path
 
-DB_PATH = Path(__file__).with_name('attendance.db')
+import os
+
+DB_PATH = Path(
+    os.getenv(
+        "DATABASE_PATH",
+        str(Path(__file__).with_name("attendance.db"))
+    )
+)
+
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+
 
 def connect():
     connection = sqlite3.connect(DB_PATH)

@@ -490,6 +490,15 @@ app.register_blueprint(schedule)
 from directory import directory
 app.register_blueprint(directory)
 
+
+@app.get("/health")
+def public_health():
+    return jsonify(
+        status="healthy",
+        application="AttendAI"
+    ), 200
+
+
 if __name__ == "__main__":
 
     app.run(
