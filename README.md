@@ -1,8 +1,14 @@
-﻿# AttendAI - AI-Powered Smart Attendance Management System
+# AttendAI - AI-Powered Smart Attendance Management System
 
 AttendAI is a role-based academic attendance management
 platform that combines facial recognition, liveness
 detection and GPS-based location verification.
+
+## Live Demo
+
+**Deployed Application:** https://attendai-docker.onrender.com
+
+> Deployed on Render's free service. The app may take time to wake up after inactivity. It contains synthetic demonstration data; the SQLite database is not persistent across deployments. Use demo credentials provided privately by the project maintainer.
 
 ## Features
 
@@ -123,7 +129,7 @@ security testing, HTTPS and anti-spoofing validation.
 - Mobile application
 - Institutional ERP integration
 - Email and push notifications
-- Cloud deployment
+- Persistent PostgreSQL deployment
 - Advanced anti-spoofing techniques
 
 ## Developer
