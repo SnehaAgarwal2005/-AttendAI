@@ -47,6 +47,10 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 db.init_db()
 db.init_accounts()
 
+from cloud_setup import init_cloud_accounts
+init_cloud_accounts()
+
+
 
 # ==========================================
 # AUTHENTICATION CONFIGURATION
