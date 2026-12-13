@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AttendAI | Subject Attendance</title>
+<link rel="stylesheet" href="/static/css/dashboard.css">
+
+<style>
+video{
+    width:100%;
+    max-width:450px;
+    border-radius:15px;
+    background:#0f172a;
+}
+select{
+    width:100%;
+    padding:13px;
+    border:1px solid #cbd5e1;
+    border-radius:8px;
+    margin-bottom:15px;
+}
+.track{
+    background:#e2e8f0;
+    height:12px;
+    border-radius:20px;
+    overflow:hidden;
+}
+.progress{
+    height:100%;
+    border-radius:20px;
+}
+#message{
+    padding:15px;
+    font-weight:600;
+}
+</style>
+
+<link rel="stylesheet" href="/static/css/upgrade.css"></head>
+<body>
+
+{% include 'dashboard/nav.html' %}
+
+<main class="main">
+
+<h1>Subject Attendance</h1>
+
+<section class="banner">
+<h2>Attendance Analytics</h2>
+<p>Track your academic attendance across enrolled subjects.</p>
+</section>
+
+<div class="cards">
+
+{% for r in records %}
+
+{% set percentage = (r.present / r.total * 100)|round(1) if r.total else 0 %}
+
+<div class="card">
+
+<p class="muted">{{ r.code }}</p>
+<h3>{{ r.name }}</h3>
+
+{% if r.total %}
+
+<h2 style="color:{{ '#16a34a' if percentage >= 75 else '#dc2626' }}">
+{{ percentage }}%
+</h2>
+
+<div class="track">
+<div class="progress"
+style="width:{{ percentage }}%;background:{{ '#16a34a' if percentage >= 75 else '#dc2626' }}">
+</div>
+</div>
+
+<p>{{ r.present }} / {{ r.total }} classes attended</p>
+
+{% else %}
+<h2>N/A</h2>
+<p>No completed classes yet.</p>
+{% endif %}
+
+</div>
+
+{% else %}
+<div class="panel">No enrolled subjects.</div>
+{% endfor %}
+
+</div>
+
+<section class="panel">
+
+<h2>Mark Subject Attendance</h2>
+
+{% if active %}
+
+<select id="session_id">
+{% for s in active %}
+<option value="{{ s.id }}">{{ s.code }} - {{ s.name }}</option>
+{% endfor %}
+</select>
+
+<video id="video" autoplay playsinline muted></video>
+<canvas id="canvas" hidden></canvas>
+
+<br><br>
+
+<button onclick="startCamera()">Start Camera</button>
+<button id="mark" onclick="markAttendance()">Mark Attendance</button>
+
+<p id="message"></p>
+
+{% else %}
+
+<p class="muted">No active attendance sessions. Wait for your faculty to start one.</p>
+
+{% endif %}
+
+</section>
+
+</main>
+
+
+<script>
+
+let stream = null;
+let busy = false;
+
+const csrfToken = {{ csrf_token|tojson }};
+
+function showMessage(text, color = "#4338ca") {
+    const message = document.getElementById("message");
+    message.textContent = text;
+    message.style.color = color;
+}
+
+async function startCamera() {
+
+    try {
+
+        if (stream) return;
+
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                width: {ideal: 640},
+                height: {ideal: 480},
+                facingMode: "user"
+            },
+            audio: false
+        });
+
+        const video = document.getElementById("video");
+
+        video.srcObject = stream;
+        await video.play();
+
+        showMessage("Camera ready. Click Mark Attendance.");
+
+    } catch (error) {
+
+        showMessage("Camera access failed.", "red");
+
+    }
+}
+
+function captureFrame() {
+
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+
+    if (!video.videoWidth) {
+        throw new Error("Start your camera first.");
+    }
+
+    canvas.width = Math.min(video.videoWidth, 640);
+    canvas.height = Math.round(
+        canvas.width * video.videoHeight / video.videoWidth
+    );
+
+    canvas.getContext("2d").drawImage(
+        video, 0, 0, canvas.width, canvas.height
+    );
+
+    return canvas.toDataURL("image/jpeg", 0.85);
+}
+
+async function apiRequest(url, data) {
+
+    const response = await fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken
+        },
+        body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+        throw new Error(
+            result.message || "Request failed."
+        );
+    }
+
+    return result;
+}
+
+function getLocation() {
+
+    return new Promise((resolve, reject) => {
+
+        if (!navigator.geolocation) {
+            reject(new Error("GPS unavailable."));
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            resolve,
+            () => reject(
+                new Error("Location access failed.")
+            ),
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    });
+}
+
+function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function stopCamera() {
+
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+
+    const video = document.getElementById("video");
+
+    if (video) {
+        video.srcObject = null;
+    }
+}
+
+async function markAttendance() {
+
+    if (busy) return;
+
+    const button = document.getElementById("mark");
+    const video = document.getElementById("video");
+    const selector = document.getElementById("session_id");
+
+    if (!video.videoWidth) {
+        showMessage("Start your camera first.", "red");
+        return;
+    }
+
+    busy = true;
+    button.disabled = true;
+    selector.disabled = true;
+
+    try {
+
+        const sessionId = selector.value;
+
+        showMessage("Checking GPS location...");
+
+        const position = await getLocation();
+
+        const start = await apiRequest(
+            "/api/liveness/start",
+            {session_id: sessionId}
+        );
+
+        const challengeId = start.challenge_id;
+
+        let verified = false;
+        let instruction = start.message;
+
+        const deadline = Date.now() + 44000;
+
+        while (Date.now() < deadline) {
+
+            const remaining = Math.max(
+                0,
+                Math.ceil((deadline - Date.now()) / 1000)
+            );
+
+            showMessage(
+                instruction + " (" + remaining + "s)"
+            );
+
+            const result = await apiRequest(
+                "/api/liveness/frame",
+                {
+                    session_id: sessionId,
+                    challenge_id: challengeId,
+                    image: captureFrame()
+                }
+            );
+
+            instruction = result.message;
+
+            if (result.verified) {
+                verified = true;
+                break;
+            }
+
+            if (
+                instruction.includes("expired") ||
+                instruction.includes("unavailable")
+            ) {
+                throw new Error(instruction);
+            }
+
+            await wait(500);
+        }
+
+        if (!verified) {
+            throw new Error(
+                "Liveness timed out. Please try again."
+            );
+        }
+
+        showMessage(
+            "Liveness verified. Recording attendance...",
+            "green"
+        );
+
+        const result = await apiRequest(
+            "/api/subject-attendance",
+            {
+                session_id: sessionId,
+                challenge_id: challengeId,
+                image: captureFrame(),
+                lat: position.coords.latitude,
+                lon: position.coords.longitude
+            }
+        );
+
+        showMessage(result.message, "green");
+        stopCamera();
+
+    } catch (error) {
+
+        showMessage(
+            error.message || "Attendance failed.",
+            "red"
+        );
+
+    } finally {
+
+        busy = false;
+        button.disabled = false;
+        selector.disabled = false;
+
+    }
+}
+
+window.addEventListener("pagehide", stopCamera);
+
+</script>
+
+
+</body>
+</html>

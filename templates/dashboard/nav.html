@@ -1,0 +1,11 @@
+<aside class="sidebar"><div class="logo">◈ AttendAI</div><div class="role">{{current_user.role|title}} workspace</div><a href="/dashboard">Overview</a>{% if current_user.role=='admin' %}<details open><summary>People</summary><a href="/admin/users">Manage accounts</a><a href="/register">Face enrollment</a></details><details open><summary>Academics</summary><a href="/admin/courses">Manage courses</a><a href="/admin/enrollments">Enroll students</a></details>{% else %}<details open><summary>Academics</summary><a href="/my-courses">My courses</a></details><details open><summary>Attendance</summary>{% if current_user.role=='student' %}<a href="/student/subjects">Mark / subject attendance</a><a href="/dashboard/student#history">Daily history</a>{% else %}<a href="/faculty/sessions">Manage sessions</a><a href="/register">Face enrollment</a>{% endif %}</details>{% endif %}<details open><summary>Reports</summary><a href="/reports">Subject reports</a><a href="/reports?format=csv">Download CSV</a></details><form class="logout" method="post" action="/logout"><button>Sign out</button></form>
+<a href="/timetable">Class Timetable</a>
+<a href="/notifications">Notifications</a>
+
+
+{% if current_user.role in ['admin','faculty'] %}
+<a href="/directory">People Directory</a>
+<a href="/attendance-analysis">Attendance Analysis</a>
+<a href="/attendance-analysis?mode=defaulters">Defaulters List</a>
+{% endif %}
+</aside>

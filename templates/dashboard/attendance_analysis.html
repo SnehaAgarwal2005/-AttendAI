@@ -1,0 +1,129 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AttendAI | Attendance Analysis</title>
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<link rel="stylesheet" href="/static/css/schedule.css">
+</head>
+<body>
+
+{% include 'dashboard/nav.html' %}
+
+<main class="main schedule-page">
+
+<h1>Attendance Analysis</h1>
+<p>Monitor academic attendance and identify shortages.</p>
+
+<section class="schedule-panel">
+
+<h2 style="color:#dc2626">
+{{ shortage_count }} Student-Course Shortages
+</h2>
+
+<p>Attendance requirement: 75%</p>
+
+<a class="btn" href="/attendance-analysis">
+All Records
+</a>
+
+<a class="btn" href="/attendance-analysis?mode=defaulters">
+Defaulters Only
+</a>
+
+<a class="btn"
+href="/attendance-analysis?mode={{ mode }}&format=csv">
+Download CSV
+</a>
+
+</section>
+
+<section class="schedule-panel">
+
+<h2>{{ records|length }} Attendance Records</h2>
+
+<input id="search"
+placeholder="Search student or course..."
+oninput="filterRows()">
+
+<br><br>
+
+<table>
+<thead>
+<tr>
+<th>Student</th>
+<th>Course</th>
+<th>Total</th>
+<th>Present</th>
+<th>Absent</th>
+<th>Attendance</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="records">
+
+{% for r in records %}
+
+<tr>
+<td>{{ r.student }}</td>
+<td>{{ r.code }} - {{ r.course }}</td>
+<td>{{ r.total }}</td>
+<td>{{ r.present }}</td>
+<td>{{ r.absent }}</td>
+
+<td>
+
+{% if r.percentage is not none %}
+
+<strong>{{ r.percentage }}%</strong>
+
+<div style="height:7px;background:#e2e8f0;
+border-radius:8px;min-width:90px">
+
+<div style="height:7px;
+width:{{ r.percentage }}%;
+background:{{ '#dc2626' if r.status == 'Shortage' else '#16a34a' }};
+border-radius:8px">
+</div>
+
+</div>
+
+{% else %}
+N/A
+{% endif %}
+
+</td>
+
+<td style="color:{{ '#dc2626' if r.status == 'Shortage' else '#475569' }}">
+{{ r.status }}
+</td>
+
+</tr>
+
+{% else %}
+<tr><td colspan="7">No records found.</td></tr>
+{% endfor %}
+
+</tbody>
+</table>
+
+</section>
+</main>
+
+<script>
+function filterRows(){
+    const q = document.getElementById("search")
+        .value.toLowerCase();
+
+    document.querySelectorAll("#records tr")
+        .forEach(row => {
+            row.hidden = !row.textContent
+                .toLowerCase().includes(q);
+        });
+}
+</script>
+
+</body>
+</html>

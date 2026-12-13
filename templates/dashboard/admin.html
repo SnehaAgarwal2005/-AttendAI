@@ -1,0 +1,523 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AttendAI | Administration</title>
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/upgrade.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/admin.css') }}">
+
+</head>
+
+<body>
+
+{% include 'dashboard/nav.html' %}
+
+<main class="main admin-workspace">
+
+    <header class="admin-header">
+        <div>
+            <span class="eyebrow">ADMINISTRATION WORKSPACE</span>
+            <h1>University Overview</h1>
+            <p class="muted">
+                Welcome back, {{ user.name }}
+            </p>
+        </div>
+
+        <div class="online-status">
+            <span class="online-dot"></span>
+            Dashboard connected
+        </div>
+    </header>
+
+    <section class="admin-hero">
+
+        <div>
+            <span class="hero-label">ATTENDAI CONTROL CENTER</span>
+
+            <h2>Manage your smart campus.</h2>
+
+            <p>
+                Monitor academic attendance, manage university
+                resources and track campus operations.
+            </p>
+
+            <a href="/admin/users" class="hero-button">
+                Manage University Users &rarr;
+            </a>
+        </div>
+
+        <div class="hero-number">
+            <strong>{{ stats.students }}</strong>
+            <span>Registered Students</span>
+        </div>
+
+    </section>
+
+    <p class="demo-notice">
+        Demonstration environment: statistics include
+        synthetic university data.
+    </p>
+
+    <section class="metrics" id="users">
+
+        {% set metrics = [
+            ('Students', stats.students, 'ST', '/admin/users'),
+            ('Faculty Members', stats.faculty, 'FC', '/admin/users'),
+            ('Total Courses', stats.courses, 'CR', '/admin/courses'),
+            ('Enrollments', stats.enrollments, 'EN', '/admin/enrollments'),
+            ('Live Sessions', stats.active_sessions, 'LS', '#live-sessions'),
+            ('Completed Classes', stats.completed_sessions, 'CL', '#courses'),
+            ('Subject Records', stats.subject_records, 'AT', '#analytics'),
+            ('Average Attendance',
+                (stats.average_attendance|string + '%')
+                if stats.average_attendance is not none
+                else 'N/A',
+                'AV', '#analytics')
+        ] %}
+
+        {% for label, value, icon, link in metrics %}
+
+        <a href="{{ link }}" class="metric-card">
+
+            <div class="metric-top">
+                <span class="metric-icon">{{ icon }}</span>
+                <span class="arrow">&nearr;</span>
+            </div>
+
+            <p>{{ label }}</p>
+
+            <h2>{{ value }}</h2>
+
+            <small>View details &rarr;</small>
+
+        </a>
+
+        {% endfor %}
+
+    </section>
+
+    <section class="admin-grid" id="analytics">
+
+        <article class="admin-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>Subject Attendance</h2>
+                    <p>Attendance across completed classes</p>
+                </div>
+            </div>
+
+            <div class="chart-scroll">
+
+                {% for course in stats.attendance_chart %}
+
+                <div class="chart-row">
+
+                    <div class="chart-label">
+                        <strong>{{ course.code }}</strong>
+                        <span>{{ course.name }}</span>
+                    </div>
+
+                    <div class="progress-track">
+
+                        <div class="progress-fill
+                            {% if course.percentage < 75 %}
+                            low-attendance
+                            {% endif %}"
+                            style="width: {{ course.percentage }}%">
+                        </div>
+
+                    </div>
+
+                    <strong>{{ course.percentage }}%</strong>
+
+                </div>
+
+                {% else %}
+
+                <p class="muted">
+                    No completed attendance data available.
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+        </article>
+
+        <article class="admin-panel">
+
+            <h2>Attendance Distribution</h2>
+            <p class="muted">Completed class check-ins</p>
+
+            {% set total = stats.present + stats.absent %}
+
+            {% set rate =
+                (stats.present * 100 / total)
+                if total else 0
+            %}
+
+            <div class="donut"
+                 style="--rate: {{ rate }}%;
+                        --absent: {{ '#ef4444' if total else '#e2e8f0' }}">
+
+                <div class="donut-center">
+
+                    <strong>
+                        {{ stats.average_attendance
+                           if total else 'N/A' }}
+                        {% if total %}%{% endif %}
+                    </strong>
+
+                    <span>Attendance</span>
+
+                </div>
+
+            </div>
+
+            <div class="legend">
+                <span><i class="green"></i>Present</span>
+                <strong>{{ stats.present }}</strong>
+            </div>
+
+            <div class="legend">
+                <span><i class="red"></i>Absent</span>
+                <strong>{{ stats.absent }}</strong>
+            </div>
+
+            <hr>
+
+            <h3>Biometric Enrollment</h3>
+
+            <div class="legend">
+                <span>Linked students</span>
+                <strong>{{ stats.linked_students }}</strong>
+            </div>
+
+            <div class="legend">
+                <span>Pending enrollment</span>
+                <strong>{{ stats.pending_students }}</strong>
+            </div>
+
+            <div class="legend">
+                <span>Registered face profiles</span>
+                <strong>{{ stats.registered_faces }}</strong>
+            </div>
+
+        </article>
+
+    </section>
+
+    <section class="admin-panel" id="reports">
+
+        <h2>Quick Management</h2>
+
+        <p class="muted">
+            Access university administration tools.
+        </p>
+
+        <div class="quick-grid">
+
+            {% set actions = [
+                ('Manage Students', 'View and create accounts', '/admin/users'),
+                ('Manage Faculty', 'Faculty account management', '/admin/users'),
+                ('Manage Courses', 'Create and assign courses', '/admin/courses'),
+                ('Enrollments', 'Assign students to subjects', '/admin/enrollments'),
+                ('Register Face', 'Create biometric profiles', '/register'),
+                ('Export Daily Attendance', 'Download daily attendance CSV', '/api/export'),
+                ('System Health', 'Check backend availability', '/api/health'),
+                ('Live Sessions', 'Monitor active classes', '#live-sessions')
+            ] %}
+
+            {% for name, description, link in actions %}
+
+            <a class="quick-action" href="{{ link }}">
+
+                <div>
+                    <strong>{{ name }}</strong>
+                    <p>{{ description }}</p>
+                </div>
+
+                <span>&rarr;</span>
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <section class="admin-panel" id="live-sessions">
+
+        <h2>Live Attendance Sessions</h2>
+
+        <div class="table-wrap">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Faculty</th>
+                        <th>Started At</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in stats.live_sessions %}
+
+                    <tr>
+                        <td>
+                            <strong>{{ item.name }}</strong>
+                            <small>{{ item.code }}</small>
+                        </td>
+
+                        <td>{{ item.faculty }}</td>
+                        <td>{{ item.started_at }}</td>
+
+                        <td>
+                            <span class="status-pill">Active</span>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="4">No active sessions.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="admin-panel" id="courses">
+
+        <div class="panel-heading">
+
+            <div>
+                <h2>Course Directory</h2>
+                <p>Search university courses and faculty.</p>
+            </div>
+
+            <a class="admin-button" href="/admin/courses">
+                Manage Courses
+            </a>
+
+        </div>
+
+        <div class="filters">
+
+            <input type="search"
+                   id="courseSearch"
+                   placeholder="Search course, code or faculty...">
+
+            <select id="semesterFilter">
+
+                <option value="">All Semesters</option>
+
+                {% for semester in range(1, 9) %}
+
+                <option value="{{ semester }}">
+                    Semester {{ semester }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="table-wrap course-table">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course Name</th>
+                        <th>Semester</th>
+                        <th>Section</th>
+                        <th>Faculty</th>
+                        <th>Students</th>
+                        <th>Classes</th>
+                    </tr>
+                </thead>
+
+                <tbody id="courseRows">
+
+                    {% for course in stats.course_stats %}
+
+                    <tr data-semester="{{ course.semester }}">
+
+                        <td>
+                            <span class="course-code">
+                                {{ course.code }}
+                            </span>
+                        </td>
+
+                        <td>{{ course.name }}</td>
+                        <td>{{ course.semester }}</td>
+                        <td>{{ course.section }}</td>
+                        <td>{{ course.faculty or 'Unassigned' }}</td>
+                        <td>{{ course.students }}</td>
+                        <td>{{ course.sessions }}</td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p id="courseCount" class="muted"></p>
+
+    </section>
+
+    <section class="admin-panel">
+
+        <div class="panel-heading">
+
+            <div>
+                <h2>Recently Added Users</h2>
+                <p>Latest registered university accounts</p>
+            </div>
+
+            <a href="/admin/users" class="admin-button">
+                View All Users
+            </a>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Created</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for account in stats.recent_users %}
+
+                    <tr>
+                        <td>{{ account.name }}</td>
+                        <td>{{ account.email }}</td>
+
+                        <td>
+                            <span class="role-pill {{ account.role }}">
+                                {{ account.role|title }}
+                            </span>
+                        </td>
+
+                        <td>{{ account.created_at }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="admin-panel" id="system">
+
+        <h2>System Information</h2>
+
+        <div class="system-grid">
+
+            <div>Backend <strong>Flask</strong></div>
+            <div>Database <strong>SQLite</strong></div>
+            <div>Face Detection <strong>YuNet</strong></div>
+            <div>Recognition <strong>SFace</strong></div>
+            <div>Liveness <strong>MediaPipe</strong></div>
+            <div>Location <strong>GPS Geofencing</strong></div>
+
+        </div>
+
+    </section>
+
+    <footer class="admin-footer">
+        AttendAI &copy; 2026 | Intelligent Campus Management
+    </footer>
+
+</main>
+
+<script>
+
+const search = document.getElementById("courseSearch");
+const semester = document.getElementById("semesterFilter");
+
+const rows = Array.from(
+    document.querySelectorAll("#courseRows tr")
+);
+
+function filterCourses() {
+
+    const query = search.value.toLowerCase().trim();
+    const selectedSemester = semester.value;
+
+    let visible = 0;
+
+    rows.forEach(row => {
+
+        const matchesSearch =
+            row.textContent.toLowerCase().includes(query);
+
+        const matchesSemester =
+            !selectedSemester ||
+            row.dataset.semester === selectedSemester;
+
+        const show = matchesSearch && matchesSemester;
+
+        row.hidden = !show;
+
+        if (show) visible++;
+
+    });
+
+    document.getElementById("courseCount").textContent =
+        `Showing ${visible} of ${rows.length} courses`;
+
+}
+
+search.addEventListener("input", filterCourses);
+
+semester.addEventListener("change", filterCourses);
+
+filterCourses();
+
+</script>
+
+</body>
+</html>

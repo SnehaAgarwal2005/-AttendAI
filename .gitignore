@@ -1,0 +1,79 @@
+venv/
+__pycache__/
+*.pyc
+attendance.db
+*.csv
+.env
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Private databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Backups
+*.bak
+
+# Biometric and personal data
+dataset/
+datasets/
+uploads/
+registered_faces/
+face_encodings/
+*.pkl
+*.pickle
+*.npy
+*.npz
+
+# Logs and generated reports
+*.log
+outputs/
+exports/
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+
+# Archives
+*.zip
+
+# Legacy biometric training data
+trainer.yml
+labels.json
+
+# Local maintenance scripts
+fix_env.py
+fix_face.py
+link_face.py
+integrate_*.py
+upgrade_*.py
+
+# Local account setup - review before publishing
+seed_accounts.py
+
+# Database sidecar files
+*.db-wal
+*.db-shm
+*.db-journal
+

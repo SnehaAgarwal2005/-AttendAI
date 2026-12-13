@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AttendAI | User Management</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+<style>
+.fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+    gap: 18px;
+}
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+input, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+th {
+    background: #f8fafc;
+    color: #64748b;
+}
+.table-wrap {
+    overflow-x: auto;
+}
+.tag {
+    background: #e0e7ff;
+    color: #4338ca;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+.success, .error {
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+.success {
+    background: #dcfce7;
+    color: #15803d;
+}
+.error {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+</style>
+<link rel="stylesheet" href="/static/css/upgrade.css"></head>
+
+<body>
+
+{% include 'dashboard/nav.html' %}
+
+<main class="main">
+
+    <h1>User Management</h1>
+    <p class="muted">Manage student and faculty accounts.</p>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="{{ category }}">{{ message }}</div>
+    {% endfor %}
+
+    <section class="panel">
+
+        <h2>Create New Account</h2>
+
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <div class="fields">
+
+                <div>
+                    <label>Full Name</label>
+                    <input name="name" required
+                           placeholder="Enter full name">
+                </div>
+
+                <div>
+                    <label>Email Address</label>
+                    <input type="email" name="email" required
+                           placeholder="Enter email">
+                </div>
+
+                <div>
+                    <label>Password</label>
+                    <input type="password" name="password"
+                           minlength="8" required
+                           placeholder="Minimum 8 characters">
+                </div>
+
+                <div>
+                    <label>Account Role</label>
+                    <select name="role">
+                        <option value="student">Student</option>
+                        <option value="faculty">Faculty</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <br>
+
+            <button type="submit">Create Account</button>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Registered Users ({{ accounts | length }})</h2>
+
+        <div class="table-wrap">
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Face Enrollment</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for account in accounts %}
+
+                <tr>
+                    <td>{{ account.id }}</td>
+                    <td>{{ account.name }}</td>
+                    <td>{{ account.email }}</td>
+
+                    <td>
+                        <span class="tag">{{ account.role }}</span>
+                    </td>
+
+                    <td>
+                        {% if account.role != "student" %}
+                            Not Required
+                        {% elif account.face_user_id %}
+                            Linked
+                        {% else %}
+                            Pending
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

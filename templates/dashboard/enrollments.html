@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AttendAI | Enrollment</title>
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<style>
+select{width:100%;padding:14px;margin:12px 0 20px;border:1px solid #cbd5e1;border-radius:8px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:15px;text-align:left;border-bottom:1px solid #e2e8f0}
+th{background:#f8fafc}
+</style>
+<link rel="stylesheet" href="/static/css/upgrade.css"></head>
+<body>
+{% include 'dashboard/nav.html' %}
+
+<main class="main">
+<h1>Student Enrollment</h1>
+<p class="muted">Assign students to academic subjects.</p>
+
+{% for message in get_flashed_messages() %}
+<p>{{ message }}</p>
+{% endfor %}
+
+<section class="panel">
+<h2>Enroll Student</h2>
+<form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+<label>Select Student</label>
+<select name="student_id" required>
+<option value="">Choose Student</option>
+{% for s in students %}
+<option value="{{ s.id }}">{{ s.name }} - {{ s.email }}</option>
+{% endfor %}
+</select>
+
+<label>Select Course</label>
+<select name="course_id" required>
+<option value="">Choose Course</option>
+{% for c in courses %}
+<option value="{{ c.id }}">{{ c.code }} - {{ c.name }}</option>
+{% endfor %}
+</select>
+
+<button type="submit">Enroll Student</button>
+</form>
+</section>
+
+<section class="panel">
+<h2>Enrollment Records ({{ records|length }})</h2>
+<table>
+<tr><th>Student</th><th>Code</th><th>Subject</th><th>Section</th></tr>
+{% for r in records %}
+<tr>
+<td>{{ r.student_name }}</td>
+<td>{{ r.code }}</td>
+<td>{{ r.course_name }}</td>
+<td>{{ r.section }}</td>
+</tr>
+{% else %}
+<tr><td colspan="4">No enrollments yet.</td></tr>
+{% endfor %}
+</table>
+</section>
+</main>
+</body>
+</html>

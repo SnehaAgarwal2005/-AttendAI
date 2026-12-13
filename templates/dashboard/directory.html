@@ -1,0 +1,92 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AttendAI | Directory</title>
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<link rel="stylesheet" href="/static/css/schedule.css">
+</head>
+<body>
+
+{% include 'dashboard/nav.html' %}
+
+<main class="main schedule-page">
+
+<h1>People Directory</h1>
+<p>Search and manage academic users.</p>
+
+<section class="schedule-panel">
+
+<h2>{{ records|length }} Users</h2>
+
+<input id="search"
+placeholder="Search name, email or role..."
+oninput="filterRows()">
+
+<br><br>
+
+<select id="role" onchange="filterRows()">
+<option value="">All Roles</option>
+<option value="student">Students</option>
+<option value="faculty">Faculty</option>
+</select>
+
+<br><br>
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Email</th>
+<th>Role</th>
+<th>Face Enrollment</th>
+</tr>
+</thead>
+
+<tbody id="records">
+
+{% for r in records %}
+<tr data-role="{{ r.role }}">
+<td>{{ r.id }}</td>
+<td><strong>{{ r.name }}</strong></td>
+<td>{{ r.email }}</td>
+<td>{{ r.role|title }}</td>
+<td>
+{% if r.role == 'faculty' %}
+Not required
+{% elif r.face_user_id is not none %}
+<span style="color:green">Linked</span>
+{% else %}
+<span style="color:#dc2626">Pending</span>
+{% endif %}
+</td>
+</tr>
+{% endfor %}
+
+</tbody>
+</table>
+
+</section>
+</main>
+
+<script>
+function filterRows(){
+    const q = document.getElementById("search")
+        .value.toLowerCase();
+
+    const role = document.getElementById("role").value;
+
+    document.querySelectorAll("#records tr")
+        .forEach(row => {
+            row.hidden = !(
+                row.textContent.toLowerCase().includes(q)
+                && (!role || row.dataset.role === role)
+            );
+        });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AttendAI | Course Students</title>
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<style>
+table{width:100%;border-collapse:collapse}
+td,th{padding:15px;text-align:left;border-bottom:1px solid #e2e8f0}
+</style>
+<link rel="stylesheet" href="/static/css/upgrade.css"></head>
+<body>
+{% include 'dashboard/nav.html' %}
+<main class="main">
+<h1>{{ course.name }}</h1>
+<p>{{ course.code }} | Section {{ course.section }}</p>
+<section class="panel">
+<h2>Enrolled Students ({{ students|length }})</h2>
+<table>
+<tr><th>Name</th><th>Email</th><th>Face Enrollment</th></tr>
+{% for s in students %}
+<tr>
+<td>{{ s.name }}</td>
+<td>{{ s.email }}</td>
+<td>{{ "Linked" if s.face_user_id else "Pending" }}</td>
+</tr>
+{% else %}
+<tr><td colspan="3">No students enrolled.</td></tr>
+{% endfor %}
+</table>
+</section>
+<a class="btn" href="/my-courses">Back to Courses</a>
+</main>
+</body>
+</html>

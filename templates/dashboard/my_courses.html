@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AttendAI | My Courses</title>
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<link rel="stylesheet" href="/static/css/upgrade.css"></head>
+<body>
+{% include 'dashboard/nav.html' %}
+
+<main class="main">
+<h1>My Courses</h1>
+<section class="banner">
+<h2>Academic Workspace</h2>
+<p>{{ courses|length }} assigned courses</p>
+</section>
+
+<div class="cards">
+{% for c in courses %}
+<div class="card" style="border-top:4px solid #4f46e5">
+<p style="color:#4f46e5">{{ c.code }}</p>
+<h3>{{ c.name }}</h3>
+<p>Semester: {{ c.semester }}</p>
+<p>Section: {{ c.section }}</p>
+<p>Faculty: {{ c.faculty_name }}</p>
+
+{% if user.role == "faculty" %}
+<p>Students: {{ c.student_count }}</p>
+<a class="btn" href="/faculty/courses/{{ c.id }}/students">View Students</a>
+{% endif %}
+</div>
+{% else %}
+<div class="panel">No courses assigned yet.</div>
+{% endfor %}
+</div>
+</main>
+</body>
+</html>

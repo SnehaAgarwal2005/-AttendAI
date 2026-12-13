@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mark Attendance</title>
+<style>body{font-family:Arial,sans-serif;max-width:720px;margin:32px auto;padding:0 16px;text-align:center;color:#222}video{width:min(100%,480px);border-radius:12px;background:#eee}button,a{display:inline-block;margin:10px;padding:12px 18px;border:0;border-radius:8px;background:#2457a7;color:white;text-decoration:none;cursor:pointer}#message{min-height:24px}</style></head>
+<body><h1>Face Attendance</h1><p>Allow camera and location access, then mark attendance.</p><video id="video" autoplay playsinline></video><canvas id="canvas" width="640" height="480" hidden></canvas><div><button id="mark">Mark attendance</button><a href="/register">Register a person</a><a href="/api/export">Export CSV</a></div><p id="message" role="status"></p>
+<script>
+const video=document.querySelector('#video'), canvas=document.querySelector('#canvas'), message=document.querySelector('#message');
+navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}}).then(s=>video.srcObject=s).catch(e=>message.textContent='Camera error: '+e.message);
+document.querySelector('#mark').onclick=()=>{
+ if(!navigator.geolocation){message.textContent='Geolocation is not supported by this browser.';return;}
+ message.textContent='Getting location…';
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+  const image=canvas.toDataURL('image/jpeg',0.9); message.textContent='Verifying…';
+  try{const response=await fetch('/api/mark',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image,lat:pos.coords.latitude,lon:pos.coords.longitude})});const result=await response.json();message.textContent=(result.ok?'✓ ':'✗ ')+result.message;}
+  catch(e){message.textContent='Request failed: '+e.message;}
+ },e=>message.textContent='Location error: '+e.message,{enableHighAccuracy:true,timeout:15000});
+};
+</script></body></html>

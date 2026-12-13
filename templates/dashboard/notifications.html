@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AttendAI | Notifications</title>
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<link rel="stylesheet" href="/static/css/schedule.css">
+</head>
+<body>
+
+{% include 'dashboard/nav.html' %}
+
+<main class="main schedule-page">
+
+<h1>Notifications & Announcements</h1>
+<p class="muted">Stay updated with academic announcements.</p>
+
+{% for message in get_flashed_messages() %}
+<div class="notice">{{ message }}</div>
+{% endfor %}
+
+{% if current_user.role in ['admin','faculty'] %}
+
+<section class="schedule-panel">
+<h2>Publish Announcement</h2>
+
+<form method="POST" class="announcement-form">
+
+<input type="hidden" name="csrf_token"
+       value="{{ csrf_token }}">
+
+<label>Audience
+<select name="course_id">
+
+{% if current_user.role == 'admin' %}
+<option value="">Everyone</option>
+{% endif %}
+
+{% for c in courses %}
+<option value="{{ c.id }}">
+{{ c.code }} - {{ c.name }}
+</option>
+{% endfor %}
+
+</select>
+</label>
+
+<label>Title
+<input name="title" maxlength="150" required>
+</label>
+
+<label>Message
+<textarea name="message" rows="5"
+          maxlength="3000" required></textarea>
+</label>
+
+<button class="schedule-btn">
+Publish Announcement
+</button>
+
+</form>
+</section>
+
+{% endif %}
+
+<section class="schedule-panel">
+
+<h2>Recent Announcements</h2>
+
+{% for r in records %}
+
+<article class="announcement">
+<span class="tag">{{ r.course or 'Everyone' }}</span>
+<h3>{{ r.title }}</h3>
+<p class="message">{{ r.message }}</p>
+<small>
+{{ r.author }} | {{ r.created_at }}
+</small>
+</article>
+
+{% else %}
+
+<p>No announcements yet.</p>
+
+{% endfor %}
+
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,95 @@
+﻿.schedule-page{
+    color:#0f172a;
+    padding:30px;
+}
+.schedule-panel{
+    background:white;
+    padding:25px;
+    border-radius:16px;
+    margin:25px 0;
+    border:1px solid #e2e8f0;
+    box-shadow:0 5px 20px #0f172a08;
+    overflow:auto;
+}
+.schedule-form{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:18px;
+    align-items:end;
+}
+.announcement-form{
+    display:grid;
+    gap:18px;
+}
+.schedule-page label{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    font-weight:600;
+}
+.schedule-page input,
+.schedule-page select,
+.schedule-page textarea{
+    width:100%;
+    box-sizing:border-box;
+    padding:12px;
+    border:1px solid #cbd5e1;
+    border-radius:8px;
+    background:#fff;
+    color:#0f172a;
+}
+.schedule-btn{
+    background:#4f46e5;
+    color:white;
+    padding:13px 20px;
+    border:0;
+    border-radius:8px;
+    cursor:pointer;
+}
+.delete-btn{
+    background:#fee2e2;
+    color:#b91c1c;
+    border:0;
+    padding:9px 14px;
+    border-radius:7px;
+    cursor:pointer;
+}
+.schedule-page table{
+    width:100%;
+    border-collapse:collapse;
+}
+.schedule-page th,
+.schedule-page td{
+    padding:15px;
+    text-align:left;
+    border-bottom:1px solid #e2e8f0;
+}
+.schedule-page th{
+    background:#f8fafc;
+}
+.announcement{
+    border:1px solid #e2e8f0;
+    border-left:4px solid #4f46e5;
+    padding:22px;
+    border-radius:12px;
+    margin:15px 0;
+}
+.announcement small{
+    color:#64748b;
+}
+.message{
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+.tag{
+    background:#eef2ff;
+    color:#4338ca;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12px;
+}
+.notice{
+    background:#eef2ff;
+    padding:15px;
+    border-radius:8px;
+}

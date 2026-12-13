@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AttendAI | Attendance Sessions</title>
+<link rel="stylesheet" href="/static/css/dashboard.css">
+
+<style>
+select {
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    min-width: 250px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+th {
+    background: #f8fafc;
+    color: #64748b;
+}
+.open {
+    background: #dcfce7;
+    color: #15803d;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+.closed {
+    background: #e2e8f0;
+    color: #475569;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+.notice {
+    padding: 15px;
+    background: #e0e7ff;
+    color: #4338ca;
+    border-radius: 8px;
+}
+</style>
+<link rel="stylesheet" href="/static/css/upgrade.css"></head>
+
+<body>
+
+{% include 'dashboard/nav.html' %}
+
+<main class="main">
+
+    <h1>Attendance Sessions</h1>
+    <p class="muted">Manage subject-wise classroom attendance.</p>
+
+    <section class="banner">
+        <h2>Smart Classroom Attendance</h2>
+        <p>Start attendance sessions for your assigned subjects.</p>
+    </section>
+
+    {% for message in get_flashed_messages() %}
+        <p class="notice">{{ message }}</p>
+    {% endfor %}
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="muted">Assigned Subjects</div>
+            <h2>{{ courses | length }}</h2>
+        </div>
+
+        <div class="card">
+            <div class="muted">Active Sessions</div>
+            <h2>{{ records | selectattr('status', 'equalto', 'open') | list | length }}</h2>
+        </div>
+
+        <div class="card">
+            <div class="muted">Total Sessions</div>
+            <h2>{{ records | length }}</h2>
+        </div>
+
+    </div>
+
+    <section class="panel">
+
+        <h2>Start New Session</h2>
+
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <input type="hidden" name="action" value="start">
+
+            <select name="course_id" required>
+
+                <option value="">Select Subject</option>
+
+                {% for c in courses %}
+                    <option value="{{ c.id }}">
+                        {{ c.code }} - {{ c.name }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">Start Attendance</button>
+
+        </form>
+
+    </section>
+
+    <section class="panel" style="overflow-x:auto">
+
+        <h2>Session History</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Started At</th>
+                    <th>Present Students</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for r in records %}
+
+                <tr>
+
+                    <td>{{ r.name }}</td>
+                    <td>{{ r.started_at }}</td>
+                    <td>{{ r.present }}</td>
+
+                    <td>
+                        <span class="{{ r.status }}">
+                            {{ r.status | title }}
+                        </span>
+                    </td>
+
+                    <td>
+
+                        {% if r.status == "open" %}
+
+                        <form method="POST">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token }}">
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="close">
+
+                            <input type="hidden"
+                                   name="session_id"
+                                   value="{{ r.id }}">
+
+                            <button type="submit"
+                                    style="background:#dc2626">
+                                Close Session
+                            </button>
+
+                        </form>
+
+                        {% else %}
+
+                            Completed
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5">No attendance sessions created yet.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+</main>
+</body>
+</html>
