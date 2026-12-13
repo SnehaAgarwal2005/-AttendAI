@@ -503,6 +503,10 @@ def public_health():
     ), 200
 
 
+from cloud_demo import init_cloud_demo
+init_cloud_demo()
+
+
 if __name__ == "__main__":
 
     app.run(
