@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AttendAI | Faculty Dashboard</title>
+
+<link rel="stylesheet" href="/static/css/dashboard.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;font-family:Arial,sans-serif;color:#0f172a}
+.faculty-nav{position:fixed;inset:0 auto 0 0;width:245px;background:#111827;color:white;padding:25px;display:flex;flex-direction:column;overflow:auto}
+.faculty-nav h1{margin:0;font-size:30px}
+.faculty-nav p{color:#94a3b8;font-size:13px}
+.faculty-nav a{display:block;padding:14px;margin:4px 0;color:#e2e8f0;text-decoration:none;border-radius:8px}
+.faculty-nav a:hover,.faculty-nav .active{background:#4f46e5;color:white}
+.faculty-nav form{margin-top:auto}
+.workspace{margin-left:245px;padding:30px}
+.hero{background:linear-gradient(120deg,#4338ca,#6366f1);color:white;padding:35px;border-radius:18px;margin:25px 0}
+.hero h2{font-size:28px;margin-top:0}
+.action{display:inline-block;padding:12px 18px;background:#4f46e5;color:white;text-decoration:none;border-radius:8px;font-weight:bold}
+.hero .action{background:white;color:#4338ca}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.metric,.section{background:white;padding:24px;border-radius:16px;box-shadow:0 5px 20px #0f172a08}
+.metric{text-decoration:none;color:#0f172a;border:1px solid #e2e8f0;transition:.2s}
+.metric:hover{transform:translateY(-4px);border-color:#6366f1}
+.metric p{color:#64748b}
+.metric h2{font-size:32px;margin:12px 0}
+.section{margin-top:25px;overflow:auto}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.course{border:1px solid #e2e8f0;border-top:4px solid #6366f1;border-radius:12px;padding:20px}
+.course small{color:#4f46e5}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:15px;border-bottom:1px solid #e2e8f0}
+th{background:#f8fafc;color:#64748b}
+.status{padding:7px 12px;border-radius:20px;background:#e2e8f0;font-size:12px}
+.open{background:#dcfce7;color:#15803d}
+.logout{width:100%;padding:12px;background:#334155;color:white;border:0;border-radius:8px;cursor:pointer}
+@media(max-width:1000px){
+.metrics{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+.faculty-nav{position:relative;width:100%}
+.workspace{margin-left:0;padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="faculty-nav">
+<h1 style="font-size:26px;margin:0">AttendAI</h1>
+<p style="color:#94a3b8;font-size:13px">RECRUITER PREVIEW · FACULTY</p>
+<a href="/demo/student">🎓 Student Dashboard</a>
+<a href="/demo/faculty">📚 Faculty Dashboard</a>
+<a href="/demo/admin">🛡️ Admin Dashboard</a>
+<a href="#">Back to Login</a>
+<p style="color:#94a3b8;padding:12px;font-size:12px">Read-only · Synthetic data</p>
+</aside>
+
+<main class="workspace">
+<div style="background:#eef2ff;color:#312e81;border:1px solid #c7d2fe;border-radius:12px;padding:13px 18px;margin:0 0 20px;font:600 14px/1.5 Arial,sans-serif">RECRUITER DEMO — Same AttendAI dashboard layout, simulated sample data, and read-only navigation. <a href="/demo/student" style="color:#4338ca">Student</a> · <a href="/demo/faculty" style="color:#4338ca">Faculty</a> · <a href="/demo/admin" style="color:#4338ca">Admin</a></div>
+
+    <h1>Faculty Dashboard</h1>
+    <p>Academic Management Workspace</p>
+
+    <section class="hero">
+        <h2>Welcome, {{ user.name }}</h2>
+        <p>Manage your courses, students and attendance sessions.</p>
+
+        <a class="action" href="#">
+            Start Attendance Session
+        </a>
+    </section>
+
+    <div class="metrics">
+
+        <a class="metric" href="#">
+            <p>Assigned Courses</p>
+            <h2>{{ stats.total_courses }}</h2>
+            View courses &rarr;
+        </a>
+
+        <a class="metric" href="#courses">
+            <p>Total Students</p>
+            <h2>{{ stats.students }}</h2>
+            View students &rarr;
+        </a>
+
+        <a class="metric" href="#">
+            <p>Active Sessions</p>
+            <h2>{{ stats.active_sessions }}</h2>
+            Manage sessions &rarr;
+        </a>
+
+        <a class="metric" href="#reports">
+            <p>Completed Classes</p>
+            <h2>{{ stats.completed_sessions }}</h2>
+            View reports &rarr;
+        </a>
+
+    </div>
+
+    <section class="section" id="courses">
+
+        <h2>My Courses & Student Directory</h2>
+
+        <div class="course-grid">
+
+            {% for course in stats.courses %}
+
+            <div class="course">
+
+                <small>{{ course.code }}</small>
+
+                <h3>{{ course.name }}</h3>
+
+                <p>Semester: {{ course.semester }}</p>
+                <p>Section: {{ course.section }}</p>
+                <p>Students: {{ course.students }}</p>
+                <p>Completed classes: {{ course.sessions }}</p>
+
+                <a class="action"
+                   href="#">
+                    View Students
+                </a>
+
+            </div>
+
+            {% else %}
+
+            <p>No courses assigned yet.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <section class="section" id="reports">
+
+        <h2>Attendance Analytics</h2>
+
+        <p>Total recorded student check-ins:
+            <strong>{{ stats.attendance_records }}</strong>
+        </p>
+
+        <h3>Recent Attendance Sessions</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Started At</th>
+                    <th>Present</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for s in stats.recent_sessions %}
+
+                <tr>
+                    <td>{{ s.name }}</td>
+                    <td>{{ s.started_at }}</td>
+                    <td>{{ s.present }}</td>
+                    <td>
+                        <span class="status {{ s.status }}">
+                            {{ s.status|title }}
+                        </span>
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4">No attendance sessions yet.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </section>
+
+    <section class="section" id="profile">
+
+        <h2>My Profile</h2>
+
+        <p><strong>Name:</strong> {{ user.name }}</p>
+        <p><strong>Email:</strong> demo.faculty@example.invalid</p>
+        <p><strong>Role:</strong> Faculty</p>
+
+    </section>
+
+</main>
+</body>
+</html>
