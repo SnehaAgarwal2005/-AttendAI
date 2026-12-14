@@ -58,6 +58,8 @@ init_cloud_accounts()
 
 login_manager.init_app(app)
 app.register_blueprint(auth)
+from recruiter_demo import demo
+app.register_blueprint(demo)
 from courses import courses, init_courses
 init_courses()
 app.register_blueprint(courses)
