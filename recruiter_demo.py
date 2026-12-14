@@ -71,19 +71,101 @@ def admin_data():
                 ])
 
 
+
+class DemoUser:
+    def __init__(self, name, role):
+        self.name = name
+        self.role = role
+        self.email = f"demo.{role}@example.invalid"
+        self.face_user_id = None
+
+
+def as_student_stats(data):
+    history = [
+        dict(name=r["course"], marked_at=r["when"], distance_m=0)
+        for r in data["history"] if r["status"] == "Present"
+    ]
+    return dict(
+        subjects=data["subjects"], percentage=data["percentage"],
+        total_courses=data["total_courses"],
+        total_classes=data["total_classes"], present=data["present"],
+        absent=data["absent"], shortage=data["shortage"],
+        active=[], history=history,
+    )
+
+
+def as_faculty_stats(data):
+    courses = [
+        dict(id=i + 1, code=c["code"], name=c["name"],
+             semester=5, section="A", students=c["students"],
+             sessions=c["sessions"])
+        for i, c in enumerate(data["courses"])
+    ]
+    sessions = [
+        dict(name=c["course"], started_at=c["date"], present=c["present"],
+             status="closed") for c in data["latest"]
+    ]
+    return dict(
+        total_courses=len(courses), courses=courses,
+        students=data["students"], active_sessions=0,
+        completed_sessions=data["sessions"],
+        attendance_records=sum(s["present"] for s in sessions),
+        recent_sessions=sessions,
+    )
+
+
+def as_admin_stats(data):
+    course_stats = [
+        dict(code=c["code"], name=c["name"], semester=5, section="A",
+             faculty=c["faculty"], students=c["students"], sessions=20)
+        for c in data["sample_courses"]
+    ]
+    chart = [
+        dict(code=c["code"], name=c["name"], percentage=c["attendance"])
+        for c in data["sample_courses"]
+    ]
+    return dict(
+        students=data["students"], faculty=data["faculty"],
+        courses=data["courses"], enrollments=data["enrollments"],
+        active_sessions=0, completed_sessions=data["completed"],
+        subject_records=21200, average_attendance=data["attendance"],
+        present=21200, absent=2800, linked_students=0,
+        pending_students=data["students"], registered_faces=0,
+        course_stats=course_stats, attendance_chart=chart,
+        live_sessions=[],
+        recent_users=[
+            dict(name=r["name"], email="synthetic@example.invalid",
+                 role=r["role"].lower(), created_at="2026-12-13")
+            for r in data["recent"]
+        ],
+    )
+
+
 @demo.get("/demo")
 @demo.get("/demo/<role>")
 def preview(role="student"):
     if role not in ("student", "faculty", "admin"):
         abort(404)
-    data = {
+
+    example = {
         "student": student_data,
         "faculty": faculty_data,
         "admin": admin_data,
     }[role]()
-    response = render_template("demo.html", role=role, data=data)
-    # Demo is public, but avoid caching a response across app versions.
+    stats = {
+        "student": as_student_stats,
+        "faculty": as_faculty_stats,
+        "admin": as_admin_stats,
+    }[role](example)
+
+    # Never log in a demo visitor or query real personal records.
     from flask import make_response
-    result = make_response(response)
+    result = make_response(render_template(
+        f"demo_{role}.html",
+        role=role,
+        user=DemoUser(example.get("name", "Demo Administrator"), role),
+        stats=stats,
+    ))
     result.headers["Cache-Control"] = "no-store"
+    result.headers["X-Robots-Tag"] = "noindex"
     return result
