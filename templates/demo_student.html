@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AttendAI | Student Dashboard</title>
+
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f1f5f9;color:#0f172a;font-family:Arial,sans-serif}
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#111827;color:white;padding:25px;display:flex;flex-direction:column;overflow:auto}
+.sidebar h1{font-size:30px;margin:0}
+.sidebar p{color:#94a3b8;font-size:13px;margin-bottom:30px}
+.sidebar a{display:block;color:#e2e8f0;text-decoration:none;padding:14px;border-radius:8px;margin:4px 0}
+.sidebar a:hover,.sidebar .active{background:#4f46e5;color:white}
+.sidebar form{margin-top:auto}
+.logout{width:100%;padding:13px;border:0;border-radius:8px;background:#334155;color:white;cursor:pointer}
+.main{margin-left:245px;padding:30px}
+.muted{color:#64748b}
+.hero{background:linear-gradient(120deg,#4338ca,#6366f1);color:white;border-radius:18px;padding:35px;margin:25px 0}
+.hero h2{font-size:30px;margin-top:0}
+.btn{display:inline-block;background:#4f46e5;color:white;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:bold}
+.hero .btn{background:white;color:#4338ca}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.metric,.panel{background:white;border-radius:16px;padding:24px;box-shadow:0 5px 20px #0f172a08}
+.metric{text-decoration:none;color:#0f172a;border:1px solid #e2e8f0;transition:.2s}
+.metric:hover{transform:translateY(-4px);border-color:#6366f1}
+.metric h2{font-size:32px;margin:15px 0}
+.panel{margin-top:25px;overflow:auto;scroll-margin-top:20px}
+.subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.subject{border:1px solid #e2e8f0;border-top:4px solid #6366f1;border-radius:12px;padding:22px}
+.subject h2{font-size:30px}
+.progress{height:9px;background:#e2e8f0;border-radius:20px;overflow:hidden}
+.fill{height:100%;background:#4f46e5;border-radius:20px}
+.danger{color:#dc2626}
+.good{color:#15803d}
+.warning{padding:16px;background:#fff7ed;border-left:4px solid #f59e0b;border-radius:8px;margin:12px 0}
+.success{padding:16px;background:#dcfce7;color:#166534;border-radius:8px}
+.live{background:#dcfce7;color:#15803d;padding:6px 12px;border-radius:20px;font-size:13px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:15px;border-bottom:1px solid #e2e8f0}
+th{background:#f8fafc;color:#64748b}
+@media(max-width:1000px){
+.metrics{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+.sidebar{position:relative;width:100%}
+.main{margin-left:0;padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+<h1 style="font-size:26px;margin:0">AttendAI</h1>
+<p style="color:#94a3b8;font-size:13px">RECRUITER PREVIEW · STUDENT</p>
+<a href="/demo/student">🎓 Student Dashboard</a>
+<a href="/demo/faculty">📚 Faculty Dashboard</a>
+<a href="/demo/admin">🛡️ Admin Dashboard</a>
+<a href="#">Back to Login</a>
+<p style="color:#94a3b8;padding:12px;font-size:12px">Read-only · Synthetic data</p>
+</aside>
+
+<main class="main">
+<div style="background:#eef2ff;color:#312e81;border:1px solid #c7d2fe;border-radius:12px;padding:13px 18px;margin:0 0 20px;font:600 14px/1.5 Arial,sans-serif">RECRUITER DEMO — Same AttendAI dashboard layout, simulated sample data, and read-only navigation. <a href="/demo/student" style="color:#4338ca">Student</a> · <a href="/demo/faculty" style="color:#4338ca">Faculty</a> · <a href="/demo/admin" style="color:#4338ca">Admin</a></div>
+
+    <h1>Student Dashboard</h1>
+    <p class="muted">Your personal academic workspace</p>
+
+    <section class="hero">
+
+        <h2>Welcome, {{ user.name }}!</h2>
+
+        <p>
+            Track your attendance, explore your courses
+            and manage your academic progress.
+        </p>
+
+        <a class="btn" href="#">
+            Mark Attendance &rarr;
+        </a>
+
+    </section>
+
+    <div class="metrics">
+
+        <a class="metric" href="#subjects">
+            <p class="muted">Overall Attendance</p>
+            <h2>
+                {% if stats.percentage is not none %}
+                    {{ stats.percentage }}%
+                {% else %}
+                    N/A
+                {% endif %}
+            </h2>
+            View analytics &rarr;
+        </a>
+
+        <a class="metric" href="#">
+            <p class="muted">Enrolled Courses</p>
+            <h2>{{ stats.total_courses }}</h2>
+            View courses &rarr;
+        </a>
+
+        <a class="metric" href="#subjects">
+            <p class="muted">Classes Attended</p>
+            <h2 class="good">{{ stats.present }}</h2>
+            View details &rarr;
+        </a>
+
+        <a class="metric" href="#subjects">
+            <p class="muted">Classes Missed</p>
+            <h2 class="danger">{{ stats.absent }}</h2>
+            View details &rarr;
+        </a>
+
+    </div>
+
+    <section class="panel">
+
+        <h2>Live Attendance Sessions</h2>
+
+        {% for s in stats.active %}
+
+            <p>
+                <span class="live">LIVE</span>
+                <strong>{{ s.code }} - {{ s.name }}</strong>
+            </p>
+
+            <a class="btn" href="#">
+                Mark Attendance
+            </a>
+
+        {% else %}
+
+            <p class="muted">
+                No active sessions. Wait for your faculty
+                to start an attendance session.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+    <section class="panel" id="subjects">
+
+        <h2>Subject-wise Attendance</h2>
+
+        <div class="subject-grid">
+
+            {% for s in stats.subjects %}
+
+            <div class="subject">
+
+                <p class="muted">{{ s.code }}</p>
+
+                <h3>{{ s.name }}</h3>
+
+                <p>Faculty: {{ s.faculty }}</p>
+
+                {% if s.percentage is not none %}
+
+                    <h2 class="{{ 'danger' if s.percentage < 75 else 'good' }}">
+                        {{ s.percentage }}%
+                    </h2>
+
+                    <div class="progress">
+                        <div class="fill"
+                             style="width:{{ s.percentage }}%">
+                        </div>
+                    </div>
+
+                {% else %}
+
+                    <h2>N/A</h2>
+                    <p>No completed classes yet.</p>
+
+                {% endif %}
+
+                <p>Total Classes: {{ s.total }}</p>
+
+                <p class="good">
+                    Present: {{ s.present }}
+                </p>
+
+                <p class="danger">
+                    Absent: {{ s.absent }}
+                </p>
+
+                <a class="btn" href="#">
+                    Attendance Details
+                </a>
+
+            </div>
+
+            {% else %}
+
+                <p>No enrolled subjects.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <section class="panel" id="alerts">
+
+        <h2>Attendance Alerts</h2>
+
+        {% for s in stats.shortage %}
+
+            <div class="warning">
+                <strong>{{ s.name }}</strong>
+
+                <p>
+                    Your attendance is {{ s.percentage }}%.
+                    This is below the 75% target.
+                </p>
+            </div>
+
+        {% else %}
+
+            {% if stats.total_classes %}
+
+                <div class="success">
+                    No subjects currently below the
+                    attendance target.
+                </div>
+
+            {% else %}
+
+                <p>No completed classes to evaluate.</p>
+
+            {% endif %}
+
+        {% endfor %}
+
+    </section>
+
+    <section class="panel" id="history">
+
+        <h2>Recent Attendance History</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Date and Time</th>
+                    <th>Distance</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for r in stats.history %}
+
+                <tr>
+                    <td>{{ r.name }}</td>
+
+                    <td>
+                        {{ r.marked_at|replace('T',' ') }}
+                    </td>
+
+                    <td>
+                        {{ r.distance_m|round(1) }} m
+                    </td>
+
+                    <td>
+                        <span class="live">Present</span>
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4">
+                        No attendance records yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <section class="panel" id="profile">
+
+        <h2>My Profile</h2>
+
+        <p><strong>Name:</strong> {{ user.name }}</p>
+
+        <p><strong>Email:</strong> demo.student@example.invalid</p>
+
+        <p><strong>Role:</strong> Student</p>
+
+        <p>
+            <strong>Face Enrollment:</strong>
+
+            {% if user.face_user_id is not none %}
+
+                <span class="good">Linked</span>
+
+            {% else %}
+
+                <span class="danger">Pending</span>
+
+            {% endif %}
+        </p>
+
+    </section>
+
+</main>
+
+</body>
+</html>
