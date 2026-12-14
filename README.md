@@ -4,19 +4,34 @@ AttendAI is a role-based academic attendance management
 platform that combines facial recognition, liveness
 detection and GPS-based location verification.
 
-## Live Demo
+## Live Application & Recruiter Login
 
-**Recruiter Demo (no login required):** https://attendai-docker.onrender.com/demo
+**Open the real AttendAI app:** https://attendai-docker.onrender.com
 
-- [Student preview](https://attendai-docker.onrender.com/demo/student)
-- [Faculty preview](https://attendai-docker.onrender.com/demo/faculty)
-- [Admin preview](https://attendai-docker.onrender.com/demo/admin)
+Use the following **public demonstration credentials** to explore the actual role-based dashboards (not the read-only dashboard preview).
 
-**Deployed Application (authorized login):** https://attendai-docker.onrender.com
+| Portal | Login email | Demo password |
+| --- | --- | --- |
+| Student | `student@attendai.com` | `qwerty@12345` |
+| Faculty | `faculty@attendai.com` | `qwerty@12345` |
+| Admin | `admin@attendai.com` | `qwerty@12345` |
 
-The recruiter demo uses the same Student, Faculty and Admin dashboard layouts as the logged-in application, with fabricated sample data. It is read-only: visitors are not authenticated and cannot use protected data or management/attendance actions.
+**Important:** These credentials must also be configured in Render's private `STUDENT_PASSWORD`, `FACULTY_PASSWORD`, and `ADMIN_PASSWORD` environment variables. Listing them here does not set or verify the deployed passwords. The published credentials are intended **only for a disposable synthetic demonstration environment**. Since the actual Admin and Faculty roles allow modifying records, do **not** store real identities, biometric profiles, or institutional data in this public demo deployment. Use separate secure credentials for any real deployment.
 
-> Deployed on Render's free service. The app may take time to wake up after inactivity. It contains synthetic demonstration data; the SQLite database is not persistent across deployments. Recruiters can explore without passwords via the read-only demo links above.
+### Camera-based attendance demonstration
+
+AttendAI's main feature is **live camera face recognition with liveness and GPS checks**, not just attendance analytics.
+
+1. Log in through the **Faculty Portal** to review courses and open a class attendance session.
+2. Use authorized Faculty/Admin face registration to enroll the test person's face, and link that face to the Student account before marking attendance.
+3. Log in through the **Student Portal**, open **Mark Attendance**, allow browser camera and location permissions, follow the liveness challenge, and submit attendance for an active enrolled class.
+4. The app checks the captured face, face-to-account match, liveness challenge, GPS geofence, and duplicate attendance.
+
+**Camera limitation:** The deployed synthetic student account is not automatically linked to a registered face. Camera attendance requires a real consented test face to be registered and linked, valid location permissions within the configured geofence, and an active class session. Login alone does not complete this workflow.
+
+> Hosting: Render's free service may sleep after inactivity and uses an ephemeral SQLite database. Sample records may be regenerated when the container starts. Don't use this deployment to retain real biometric or attendance records.
+
+[Optional read-only dashboard preview](https://attendai-docker.onrender.com/demo) (visualizations only, **not** the face-camera workflow).
 
 ## Features
 
@@ -122,8 +137,7 @@ Open:
 - Location-based attendance verification
 - Liveness verification
 
-Private biometric data, databases and credentials
-must not be committed to the repository.
+Never commit private secrets, real biometric data, or production account credentials. The credentials shown above are intentionally published for this synthetic demo only.
 
 ## Limitations
 
