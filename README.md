@@ -6,9 +6,17 @@ detection and GPS-based location verification.
 
 ## Live Demo
 
-**Deployed Application:** https://attendai-docker.onrender.com
+**Recruiter Demo (no login required):** https://attendai-docker.onrender.com/demo
 
-> Deployed on Render's free service. The app may take time to wake up after inactivity. It contains synthetic demonstration data; the SQLite database is not persistent across deployments. Use demo credentials provided privately by the project maintainer.
+- [Student preview](https://attendai-docker.onrender.com/demo/student)
+- [Faculty preview](https://attendai-docker.onrender.com/demo/faculty)
+- [Admin preview](https://attendai-docker.onrender.com/demo/admin)
+
+**Deployed Application (authorized login):** https://attendai-docker.onrender.com
+
+The recruiter demo is read-only and displays fabricated sample data. It does not authenticate visitors or expose protected data or actions.
+
+> Deployed on Render's free service. The app may take time to wake up after inactivity. It contains synthetic demonstration data; the SQLite database is not persistent across deployments. Recruiters can explore without passwords via the read-only demo links above.
 
 ## Features
 
