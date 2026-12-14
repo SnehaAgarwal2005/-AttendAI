@@ -14,7 +14,7 @@ detection and GPS-based location verification.
 
 **Deployed Application (authorized login):** https://attendai-docker.onrender.com
 
-The recruiter demo is read-only and displays fabricated sample data. It does not authenticate visitors or expose protected data or actions.
+The recruiter demo uses the same Student, Faculty and Admin dashboard layouts as the logged-in application, with fabricated sample data. It is read-only: visitors are not authenticated and cannot use protected data or management/attendance actions.
 
 > Deployed on Render's free service. The app may take time to wake up after inactivity. It contains synthetic demonstration data; the SQLite database is not persistent across deployments. Recruiters can explore without passwords via the read-only demo links above.
 
