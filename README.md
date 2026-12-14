@@ -16,7 +16,7 @@ Use the following **public demonstration credentials** to explore the actual rol
 | Faculty | `faculty@attendai.com` | `qwerty@12345` |
 | Admin | `admin@attendai.com` | `qwerty@12345` |
 
-**Important:** These credentials must also be configured in Render's private `STUDENT_PASSWORD`, `FACULTY_PASSWORD`, and `ADMIN_PASSWORD` environment variables. Listing them here does not set or verify the deployed passwords. The published credentials are intended **only for a disposable synthetic demonstration environment**. Since the actual Admin and Faculty roles allow modifying records, do **not** store real identities, biometric profiles, or institutional data in this public demo deployment. Use separate secure credentials for any real deployment.
+**Demo Access:** Use the credentials provided above to explore AttendAI's Student, Faculty, and Admin portals. This application is deployed for demonstration purposes using synthetic academic data.
 
 ### Camera-based attendance demonstration
 
