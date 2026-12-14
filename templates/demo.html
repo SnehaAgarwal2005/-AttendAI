@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>AttendAI | {{ role|title }} Recruiter Demo</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#0f172a;font:15px/1.6 Inter,"Segoe UI",Arial,sans-serif}a{color:inherit;text-decoration:none}
+header{background:#111b36;color:white;padding:20px clamp(20px,5vw,70px);display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{font-size:27px;font-weight:800}.toplink{border:1px solid #64748b;border-radius:9px;padding:8px 14px;font-weight:600}
+.layout{max-width:1250px;margin:0 auto;padding:32px 20px 60px}
+.notice{background:#eef2ff;color:#312e81;padding:15px 20px;border:1px solid #c7d2fe;border-radius:13px;margin-bottom:22px;font-weight:600}
+.nav{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 28px}.nav a{padding:12px 20px;border-radius:10px;border:1px solid #cbd5e1;background:white;font-weight:700}.nav a.active{background:#4f46e5;border-color:#4f46e5;color:white}
+h1{font-size:clamp(27px,4vw,38px);margin:0}h2{font-size:21px;margin:0 0 14px}.muted{color:#64748b}.lead{margin:5px 0 22px}.hero{background:linear-gradient(115deg,#4338ca,#6366f1);color:white;padding:27px;border-radius:17px;margin-bottom:24px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0}.card,.panel{background:white;border-radius:15px;border:1px solid #e2e8f0;padding:23px;box-shadow:0 6px 18px #0f172a08}.card strong{font-size:30px;display:block;margin:8px 0 0}.panel{margin:22px 0;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:650px}th,td{padding:13px 14px;text-align:left;border-bottom:1px solid #e2e8f0}th{background:#f8fafc;color:#475569}
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;background:#dcfce7;color:#166534;font-weight:700;font-size:12px}
+.progress{height:9px;background:#e2e8f0;border-radius:15px;min-width:100px;overflow:hidden}.bar{height:100%;background:#6366f1}
+.tag{background:#eef2ff;color:#4338ca;padding:3px 8px;border-radius:7px;font-size:12px;font-weight:700}
+footer{color:#64748b;text-align:center;padding:25px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="{{ url_for('demo.preview') }}">AttendAI</a><a class="toplink" href="{{ url_for('auth.login') }}">Return to Secure Login</a></header>
+<main class="layout">
+<div class="notice">RECRUITER DEMO &middot; Read-only preview using invented sample data. No account, personal records, biometrics, or attendance actions are accessible.</div>
+<h1>{{ role|title }} Dashboard Preview</h1>
+<p class="lead muted">Explore a realistic AttendAI workspace with no password required.</p>
+<nav class="nav" aria-label="Preview role">
+<a href="{{ url_for('demo.preview', role='student') }}" class="{{ 'active' if role=='student' else '' }}">🎓 Student</a>
+<a href="{{ url_for('demo.preview', role='faculty') }}" class="{{ 'active' if role=='faculty' else '' }}">📚 Faculty</a>
+<a href="{{ url_for('demo.preview', role='admin') }}" class="{{ 'active' if role=='admin' else '' }}">🛡️ Admin</a>
+</nav>
+{% if role=='student' %}
+<section class="hero"><h2>Welcome, {{ data.name }}!</h2><p>Track subject attendance and academic progress in this read-only preview.</p></section>
+<div class="cards">
+<div class="card"><span class="muted">Overall Attendance</span><strong>{{ data.percentage }}%</strong></div>
+<div class="card"><span class="muted">Enrolled Courses</span><strong>{{ data.total_courses }}</strong></div>
+<div class="card"><span class="muted">Classes Attended</span><strong>{{ data.present }}</strong></div>
+<div class="card"><span class="muted">Classes Missed</span><strong>{{ data.absent }}</strong></div>
+</div>
+<section class="panel"><h2>Subject-wise Attendance</h2>
+<table><thead><tr><th>Subject</th><th>Faculty</th><th>Present</th><th>Total</th><th>Attendance</th></tr></thead><tbody>
+{% for s in data.subjects %}<tr><td><span class="tag">{{ s.code }}</span> {{ s.name }}</td><td>{{ s.faculty }}</td><td>{{ s.present }}</td><td>{{ s.total }}</td><td><strong>{{ s.percentage }}%</strong><div class="progress"><div class="bar" style="width:{{ s.percentage }}%"></div></div></td></tr>{% endfor %}
+</tbody></table></section>
+<section class="panel"><h2>Recent Attendance History</h2><table><thead><tr><th>Subject</th><th>Date</th><th>Status</th></tr></thead><tbody>{% for item in data.history %}<tr><td>{{ item.course }}</td><td>{{ item.when }}</td><td>{{ item.status }}</td></tr>{% endfor %}</tbody></table></section>
+{% elif role=='faculty' %}
+<section class="hero"><h2>Welcome, {{ data.name }}!</h2><p>Review classes, student counts, sessions, and academic attendance analytics.</p></section>
+<div class="cards">
+<div class="card"><span class="muted">Assigned Courses</span><strong>{{ data.courses|length }}</strong></div>
+<div class="card"><span class="muted">Course Enrollments</span><strong>{{ data.students }}</strong></div>
+<div class="card"><span class="muted">Completed Sessions</span><strong>{{ data.sessions }}</strong></div>
+<div class="card"><span class="muted">Access Mode</span><strong style="font-size:21px">Read-only</strong></div>
+</div>
+<section class="panel"><h2>My Courses</h2><table><thead><tr><th>Code</th><th>Course</th><th>Students</th><th>Sessions</th><th>Attendance Rate</th></tr></thead><tbody>
+{% for c in data.courses %}<tr><td><span class="tag">{{ c.code }}</span></td><td>{{ c.name }}</td><td>{{ c.students }}</td><td>{{ c.sessions }}</td><td>{{ c.attendance }}%</td></tr>{% endfor %}
+</tbody></table></section>
+<section class="panel"><h2>Recent Class Sessions</h2><table><thead><tr><th>Course</th><th>Date</th><th>Present</th><th>Total Students</th></tr></thead><tbody>{% for s in data.latest %}<tr><td>{{ s.course }}</td><td>{{ s.date }}</td><td>{{ s.present }}</td><td>{{ s.total }}</td></tr>{% endfor %}</tbody></table></section>
+{% else %}
+<section class="hero"><h2>University Administration Overview</h2><p>Institution-wide enrollment and attendance analytics from simulated university records.</p></section>
+<div class="cards">
+<div class="card"><span class="muted">Students</span><strong>{{ data.students }}</strong></div>
+<div class="card"><span class="muted">Faculty Members</span><strong>{{ data.faculty }}</strong></div>
+<div class="card"><span class="muted">Total Courses</span><strong>{{ data.courses }}</strong></div>
+<div class="card"><span class="muted">Enrollments</span><strong>{{ data.enrollments }}</strong></div>
+<div class="card"><span class="muted">Completed Sessions</span><strong>{{ data.completed }}</strong></div>
+<div class="card"><span class="muted">Average Attendance</span><strong>{{ data.attendance }}%</strong></div>
+<div class="card"><span class="muted">Demo Status</span><strong style="font-size:21px">Public preview</strong></div>
+<div class="card"><span class="muted">Permissions</span><strong style="font-size:21px">Read-only</strong></div>
+</div>
+<section class="panel"><h2>Course Directory</h2><table><thead><tr><th>Code</th><th>Subject</th><th>Faculty</th><th>Students</th><th>Attendance</th></tr></thead><tbody>
+{% for c in data.sample_courses %}<tr><td><span class="tag">{{ c.code }}</span></td><td>{{ c.name }}</td><td>{{ c.faculty }}</td><td>{{ c.students }}</td><td>{{ c.attendance }}%</td></tr>{% endfor %}
+</tbody></table></section>
+<section class="panel"><h2>Sample Activity</h2><table><thead><tr><th>Name</th><th>Role</th><th>Status</th></tr></thead><tbody>{% for person in data.recent %}<tr><td>{{ person.name }}</td><td>{{ person.role }}</td><td><span class="pill">{{ person.status }}</span></td></tr>{% endfor %}</tbody></table></section>
+{% endif %}
+<div class="notice">This demo is a static, read-only example. To use face recognition, GPS validation, live sessions, or management features, authorized users must sign in to the protected application.</div>
+</main><footer>AttendAI &copy; 2026 &middot; Portfolio demonstration</footer>
+</body></html>
